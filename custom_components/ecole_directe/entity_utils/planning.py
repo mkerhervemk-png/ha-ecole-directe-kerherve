@@ -22,6 +22,22 @@ def _local(valeur: Any, tz: tzinfo) -> datetime | None:
     return valeur.astimezone(tz)
 
 
+def emplacement_vide(lecon: dict) -> bool:
+    """Écarte seulement les plages synthétiques sans aucun contenu scolaire.
+
+    Un identifiant négatif ne suffit pas : les stages, examens ou cours
+    renseignés, les annulations et les modifications restent intacts.
+    """
+    identifiant = lecon.get("id")
+    return (
+        type(identifiant) is int
+        and identifiant < 0
+        and all(not str(lecon.get(cle) or "").strip()
+                for cle in ("lesson", "salle", "prof"))
+        and not any(lecon.get(cle) for cle in ("is_annule", "is_modifie", "dispense"))
+    )
+
+
 def cours(data: dict | None, eleve_cle: str, tz: tzinfo) -> list[dict]:
     """Tous les cours connus de l'élève, triés, avec heures localisées."""
     if not data:
@@ -30,6 +46,8 @@ def cours(data: dict | None, eleve_cle: str, tz: tzinfo) -> list[dict]:
     resultat = []
     for suffixe in SEMAINES:
         for lecon in data.get(f"{eleve_cle}{suffixe}") or []:
+            if emplacement_vide(lecon):
+                continue
             debut = _local(lecon.get("start"), tz)
             fin = _local(lecon.get("end"), tz)
             if debut is None or fin is None:

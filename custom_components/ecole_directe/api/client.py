@@ -29,6 +29,8 @@ from ecoledirecte_api.const import ED_OK
 
 from custom_components.ecole_directe.helpers import get_unique_id
 
+from ..entity_utils.planning import emplacement_vide
+
 from ..const import (
     EVENT_TYPE,
     FAKE_ON,
@@ -693,7 +695,9 @@ class EDApiClient:
         else:
             data = json_resp["data"]
             for lesson_json in data:
-                response.append(get_lesson(lesson_json, lunch_break_time))
+                lecon = get_lesson(lesson_json, lunch_break_time)
+                if not emplacement_vide(lecon):
+                    response.append(lecon)
             if response is not None:
                 response.sort(key=operator.itemgetter("start"))
 

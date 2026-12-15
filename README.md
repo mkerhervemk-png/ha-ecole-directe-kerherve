@@ -44,5 +44,11 @@ Ajoutés : `api/extras.py`, `coordinator/extras.py`, `sensor/extras.py`,
 Modifiés (quelques lignes) : `coordinator/base.py`, `sensor/__init__.py`, `__init__.py`,
 `const.py`, `manifest.json`.
 
+## Action `ecole_directe.devoir_effectue`
+
+Cette action modifie le statut d’un devoir sur École Directe. Elle attend `eleve_id`, `devoir_id` et le booléen `effectue`. Avec plusieurs comptes configurés, indique aussi le `config_entry_id` du compte qui suit l’élève. Vérifie que le compte, l’élève et le devoir correspondent avant d’exécuter l’action.
+
+Pour trouver le compte, ouvre son entrée dans **Paramètres → Appareils et services → École Directe**. Tu peux aussi récupérer son identifiant dans **Outils de développement → Modèle** avec `{{ config_entry_id('sensor.entite_ecole_directe') }}`, en remplaçant l’identifiant du capteur par un capteur de ce compte.
+
 ## Retour arrière
 Retirer ce dépôt de HACS, réinstaller « Ecole Directe » officielle, redémarrer.
